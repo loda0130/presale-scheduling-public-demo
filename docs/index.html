@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>商品预售与定时上下架 Demo</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./demo.css">
+  <script src="./vendor/xlsx.full.min.js" defer></script>
+  <script type="module" src="./demo.js"></script>
+</head>
+<body class="scheduling-demo">
+  <header class="masthead">
+    <div class="container masthead-content">
+      <span class="workspace-name">商家管理后台</span>
+      <nav class="top-nav" aria-label="顶部导航">
+        <a href="#products" data-section="products">商品管理</a>
+        <a href="#presale" data-section="timing" aria-current="page">预售和定时上下架</a>
+        <a href="#shipping" data-section="orders">订单管理</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container workspace">
+    <main id="workspace" tabindex="-1">
+      <div class="page-context">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <ol><li>商家管理后台</li><li id="breadcrumb-section" aria-current="page">预售和定时上下架</li></ol>
+        </nav>
+        <p id="demo-clock" class="muted"></p>
+      </div>
+      <div class="page-heading">
+        <h1 id="page-heading">预售时间管理</h1>
+      </div>
+
+      <section id="records" class="panel demo-panel" aria-labelledby="page-heading">
+        <nav id="view-nav" class="view-nav" aria-label="当前模块导航">
+          <a href="#presale" data-section="timing" aria-current="page">预售时间管理</a>
+          <a href="#schedule" data-section="timing">商品定时上下架管理</a>
+          <a href="#shipping" data-section="orders" hidden>待发货订单</a>
+          <a href="#orders" data-section="orders" hidden>订单列表</a>
+        </nav>
+
+        <div id="catalog-entry-actions" class="actions catalog-entry-actions" aria-label="商品录入工具" role="group" hidden>
+          <button class="button button-primary" type="button" disabled>新增商品</button>
+          <button class="button button-primary" type="button" disabled>导入商品</button>
+          <button class="button button-secondary" type="button" disabled>导入模板下载</button>
+          <button class="button button-primary" type="button" disabled>批量新增进度查询</button>
+          <button class="button button-secondary" type="button" disabled>类目表格下载</button>
+        </div>
+
+        <form id="filters" class="filters" aria-label="商品筛选" novalidate>
+          <div id="filter-fields" class="filter-grid demo-filter-grid"></div>
+          <div class="filter-actions">
+            <p id="filter-error" class="feedback feedback-error" role="alert"></p>
+            <button id="filter-submit" class="button button-primary" type="submit">查询</button>
+            <button id="filter-reset" class="button button-secondary" type="reset">重置</button>
+            <div id="catalog-exports" class="actions" hidden>
+              <button class="button button-primary" type="button" disabled>导出</button>
+              <button class="button button-primary" type="button" disabled>SKU价格导出</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="panel-header demo-toolbar">
+          <div id="list-actions" class="actions"></div>
+          <div class="list-summary" role="status">
+            <span id="selection-count"></span>
+            <span id="record-count"></span>
+          </div>
+        </div>
+
+        <p id="catalog-reminder" class="feedback feedback-error" hidden>提醒：新商品默认为待确认状态，点击去审核按钮后会进行合规审核，审核通过后会上架并在 APP 上销售，审核耗时约 8–24 小时。</p>
+
+        <div class="table-scroll" role="region" aria-labelledby="page-heading" tabindex="0">
+          <table id="record-table" aria-labelledby="page-heading">
+            <thead id="record-head"></thead>
+            <tbody id="record-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="panel-footer">
+          <p id="feedback" class="feedback" role="status"></p>
+          <nav class="pagination" aria-label="列表分页">
+            <button id="previous-page" class="button button-secondary" type="button">上一页</button>
+            <span id="page-position" aria-live="polite"></span>
+            <button id="next-page" class="button button-secondary" type="button">下一页</button>
+          </nav>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="edit-dialog" class="settings-dialog" aria-labelledby="edit-heading">
+    <form id="edit-form" novalidate>
+      <div class="dialog-heading">
+        <h2 id="edit-heading"></h2>
+        <p class="muted">所有时间均为 UTC</p>
+      </div>
+      <div class="dialog-content">
+        <div id="settings-layout" class="settings-layout">
+          <div class="settings-fields">
+            <fieldset id="presale-action" class="option-group">
+              <legend>操作</legend>
+              <label><input type="radio" name="operation" value="set" checked> <span id="operation-set-label">设置或修改预售</span></label>
+              <label><input type="radio" name="operation" value="close"> <span id="operation-close-label">关闭预售</span></label>
+            </fieldset>
+            <fieldset id="settings-scope" class="option-group">
+              <legend>设置范围</legend>
+              <label><input type="radio" name="scope" value="selected" checked> 已勾选商品</label>
+              <label><input type="radio" name="scope" value="import"> 表格导入</label>
+              <label><input type="radio" name="scope" value="shop"> 全店商品</label>
+            </fieldset>
+
+            <p id="presale-window" class="notice notice-warning"></p>
+            <div id="manual-times" class="manual-times">
+              <label class="field" for="settings-first">
+                <span>
+                  <span id="settings-first-required" class="required-mark" aria-hidden="true" hidden>*</span>
+                  <span id="settings-first-label"></span>
+                </span>
+                <input id="settings-first" name="firstTime" type="datetime-local" step="1">
+              </label>
+              <label class="field" for="settings-last">
+                <span>
+                  <span class="required-mark" aria-hidden="true">*</span>
+                  <span id="settings-last-label"></span>
+                </span>
+                <input id="settings-last" name="lastTime" type="datetime-local" step="1" required>
+              </label>
+            </div>
+
+            <section id="import-fields" class="import-fields" aria-labelledby="import-heading" hidden>
+              <div class="actions import-actions">
+                <button id="download-template" class="button button-secondary" type="button">下载导入模板</button>
+                <button id="simulate-import" class="button button-secondary" type="button">模拟导入</button>
+                <label class="field" for="import-file">
+                  <span>上传表格（.xlsx、.xls，单个文件最多 10 MB）</span>
+                  <input id="import-file" type="file" accept=".xlsx,.xls">
+                </label>
+              </div>
+              <p id="import-status" class="muted" role="status"></p>
+              <div id="import-preview" hidden>
+                <h3 id="import-heading">导入预览（前 5 条）</h3>
+                <div class="table-scroll preview-table" role="region" aria-labelledby="import-heading" tabindex="0">
+                  <table aria-labelledby="import-heading">
+                    <thead id="import-head"></thead>
+                    <tbody id="import-rows"></tbody>
+                  </table>
+                </div>
+              </div>
+              <ul id="import-errors" class="feedback feedback-error" aria-label="导入问题行" tabindex="0" hidden></ul>
+            </section>
+
+            <div id="schedule-notice" class="notice notice-warning">
+              <p>自动下架最多可能延迟 24 小时生效，期间产生的订单仍需正常履约。如担心无法履约，可将自动下架时间提前一天，或在当天手动下架商品。</p>
+              <p>确认后将覆盖范围内商品已有的定时上下架计划。</p>
+            </div>
+            <p id="settings-count" class="settings-count" role="status"></p>
+            <p id="form-error" class="feedback feedback-error" role="alert"></p>
+          </div>
+
+          <aside id="calculator" class="calculator" aria-labelledby="calc-heading">
+            <h3 id="calc-heading">发货与上网时间试算（UTC）</h3>
+            <div id="calculator-sliders"></div>
+            <div id="calculator-results" class="calculator-results" aria-live="polite">
+              <p class="feedback feedback-error" id="calculator-error"></p>
+              <dl id="calculator-dates">
+                <div><dt>最晚发货日期</dt><dd id="ship-date"></dd></div>
+                <div><dt>最晚上网日期</dt><dd id="online-date"></dd></div>
+              </dl>
+            </div>
+            <p id="calculator-note" class="muted"></p>
+            <p class="muted">预售期内支付从预售结束日期起算，预售期外支付从支付日期起算。</p>
+          </aside>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button id="cancel-edit" class="button button-secondary" type="button">取消</button>
+        <button id="review-settings" class="button button-primary" type="submit">核对设置</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-heading" aria-describedby="confirm-message confirm-warning">
+    <form method="dialog">
+      <div class="dialog-heading"><h2 id="confirm-heading"></h2></div>
+      <div class="confirm-body">
+        <p id="confirm-message"></p>
+        <p id="confirm-warning" class="feedback feedback-warning"></p>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-secondary" type="submit" value="cancel" autofocus>取消</button>
+        <button id="confirm-action" class="button button-primary" type="button">确认</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
