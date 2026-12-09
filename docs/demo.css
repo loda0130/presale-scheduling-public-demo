@@ -216,6 +216,59 @@
 .slider-heading { display: flex; justify-content: space-between; gap: 8px; }
 .slider-heading output { color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .slider-field input { width: 100%; margin: 0; accent-color: var(--color-primary); }
+.slider-range-headings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.slider-range-headings .slider-heading { display: grid; justify-content: start; gap: 2px; }
+.slider-range-headings label { cursor: pointer; }
+.slider-range-headings .slider-heading:last-child { justify-content: end; text-align: end; }
+.slider-range-track {
+  --thumb-size: 18px;
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 28px;
+}
+.slider-range-track::before {
+  content: "";
+  position: absolute;
+  inset-inline: calc(var(--thumb-size) / 2);
+  height: 5px;
+  border-radius: var(--radius-control);
+  background: linear-gradient(to right,
+    var(--color-line) 0 var(--range-start),
+    var(--color-primary) var(--range-start) var(--range-end),
+    var(--color-line) var(--range-end) 100%);
+}
+.slider-range-track input {
+  position: relative;
+  grid-area: 1 / 1;
+  height: 28px;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+  touch-action: none;
+}
+.slider-range-track input:focus { z-index: 1; }
+.slider-range-track input::-moz-range-track { background: transparent; }
+.slider-range-track input::-webkit-slider-thumb {
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  appearance: none;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  background: var(--color-surface);
+  pointer-events: auto;
+  cursor: grab;
+}
+.slider-range-track input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  background: var(--color-surface);
+  pointer-events: auto;
+  cursor: grab;
+}
 .calculator-results { padding: 10px 12px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-surface); }
 .calculator-results dl { display: grid; gap: 6px; margin: 0; }
 #calculator-error:not(:empty) + dl { margin-top: 8px; }

@@ -42,25 +42,38 @@ const slideSettings = [
   ["calculator-last", "最晚预售日期", "2027-02-12"],
   ["calculator-paid", "订单支付日期", "2027-02-05"]
 ];
+const firstSliderDay = PRESALE_MIN / DAY;
+const lastSliderDay = Math.floor(PRESALE_MAX / DAY);
 const slides = slideSettings.map(([id, label, date]) => {
-  const field = element("label", "slider-field");
-  field.htmlFor = id;
   const heading = element("span", "slider-heading");
+  const description = element("label", "", label);
+  description.htmlFor = id;
   const output = document.createElement("output");
   output.htmlFor = id;
-  heading.append(element("span", "", label), output);
+  heading.append(description, output);
   const input = document.createElement("input");
   input.id = id;
   input.type = "range";
-  input.min = PRESALE_MIN / DAY;
-  input.max = Math.floor(PRESALE_MAX / DAY);
+  input.min = firstSliderDay;
+  input.max = lastSliderDay;
   input.value = dayStart(date) / DAY;
   input.defaultValue = input.value;
   input.addEventListener("input", updateCalculator);
-  field.append(heading, input);
-  byId("calculator-sliders").append(field);
-  return { input, output };
+  return { heading, input, output };
 });
+
+const [earliest, latest, payment] = slides;
+const presaleRange = element("div", "slider-field");
+presaleRange.setAttribute("role", "group");
+presaleRange.setAttribute("aria-label", "预售日期范围");
+const rangeHeadings = element("div", "slider-range-headings");
+rangeHeadings.append(earliest.heading, latest.heading);
+const rangeTrack = element("div", "slider-range-track");
+rangeTrack.append(earliest.input, latest.input);
+presaleRange.append(rangeHeadings, rangeTrack);
+const paymentField = element("div", "slider-field");
+paymentField.append(payment.heading, payment.input);
+byId("calculator-sliders").append(presaleRange, paymentField);
 
 function updateCalculator() {
   const dates = slides.map(({ input, output }) => {
@@ -69,6 +82,12 @@ function updateCalculator() {
     input.setAttribute("aria-valuetext", output.value);
     return day;
   });
+  const first = earliest.input.valueAsNumber;
+  const last = latest.input.valueAsNumber;
+  const position = (day) => `${(day - firstSliderDay) / (lastSliderDay - firstSliderDay) * 100}%`;
+  rangeTrack.style.setProperty("--range-start", position(first));
+  rangeTrack.style.setProperty("--range-end", position(Math.max(first, last)));
+
   const result = calculateFulfillment(...dates, DEMO_FULFILLMENT);
   byId("calculator-error").textContent = result.error ?? result.warning;
   byId("calculator-dates").hidden = Boolean(result.error);
