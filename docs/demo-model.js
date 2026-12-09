@@ -20,16 +20,25 @@ export const PRESALE_MIN = parseUtc("2027-01-28T00:00:00");
 export const PRESALE_MAX = parseUtc("2027-02-26T23:59:59");
 export const DEMO_NOW = parseUtc("2027-02-05T12:00:00");
 
+function sameUtcDay(first, last) {
+  return Math.floor(first / DAY) === Math.floor(last / DAY);
+}
+
 export function validateTimes(kind, first, last) {
   if (kind === "presale") {
     if (first === null || last === null) return "请输入有效的预售起始和结束时间。";
     if (first < PRESALE_MIN || first > PRESALE_MAX || last < PRESALE_MIN || last > PRESALE_MAX) {
       return "预售起止时间须在允许预售时段内。";
     }
+    if (sameUtcDay(first, last)) {
+      return "预售起始和结束不能在同一天（UTC）";
+    }
     if (first >= last) return "预售结束时间须晚于起始时间。";
   } else {
     if (last === null) return "请输入有效的恢复上架时间。";
-    if (first !== null && first >= last) return "恢复上架时间须晚于自动下架时间。";
+    if (first === null) return "";
+    if (sameUtcDay(first, last)) return "自动下架和恢复上架不能在同一天（UTC）";
+    if (first >= last) return "恢复上架时间须晚于自动下架时间。";
   }
   return "";
 }
