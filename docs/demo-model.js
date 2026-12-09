@@ -56,31 +56,11 @@ export function presaleStatus(product) {
   return product.presale.first > DEMO_NOW ? "pending" : "active";
 }
 
-export function hasStatusOnDay(product, date, requestedStatus) {
-  const start = dayStart(date);
-  const end = start + DAY;
-  const events = [...product.history];
-  const plan = product.schedule;
-  if (plan?.first > DEMO_NOW) events.push({ at: plan.first, status: "off" });
-  if (plan?.last > DEMO_NOW) events.push({ at: plan.last, status: "on" });
-
-  let status = product.initialStatus;
-  for (const event of events) {
-    if (event.at <= start) {
-      status = event.status;
-    } else if (event.at < end) {
-      if (status === requestedStatus) return true;
-      status = event.status;
-    } else {
-      break;
-    }
-  }
-  return status === requestedStatus;
-}
-
-function matchesRange(time, from, to) {
-  if (!from && !to) return true;
-  return time != null && (!from || time >= dayStart(from)) && (!to || time < dayStart(to) + DAY);
+function overlapsDateRange(period, from, to) {
+  if (!period) return false;
+  // A plan with only a relisting time covers that date alone.
+  const first = period.first ?? period.last;
+  return (!from || period.last >= dayStart(from)) && (!to || first < dayStart(to) + DAY);
 }
 
 export function matchesProduct(product, view, filters) {
@@ -94,22 +74,8 @@ export function matchesProduct(product, view, filters) {
       (!filters.scheduleStatus || filters.scheduleStatus === scheduleStatus);
   }
 
-  const presale = product.presale;
-  if (!matchesRange(presale?.first, filters.presaleFirstFrom, filters.presaleFirstTo) ||
-      !matchesRange(presale?.last, filters.presaleLastFrom, filters.presaleLastTo)) return false;
-
-  if (view === "presale") {
-    if (!presale) return false;
-    if (!filters.presaleDate) return true;
-    const start = dayStart(filters.presaleDate);
-    return presale.first < start + DAY && presale.last >= start;
-  }
-
-  const plan = product.schedule;
-  return Boolean(plan) &&
-    matchesRange(plan.first, filters.offFrom, filters.offTo) &&
-    matchesRange(plan.last, filters.onFrom, filters.onTo) &&
-    (!filters.dayStatus || hasStatusOnDay(product, filters.statusDate, filters.dayStatus));
+  const period = view === "presale" ? product.presale : product.schedule;
+  return overlapsDateRange(period, filters.dateFrom, filters.dateTo);
 }
 
 export function calculateFulfillment(first, last, paid, offsets) {

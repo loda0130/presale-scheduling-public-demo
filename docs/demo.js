@@ -1,5 +1,6 @@
 import { orders, products } from "./demo-data.js";
 import { catalogBulkActions, catalogCells, catalogHeaders } from "./catalog-view.js";
+import { openCalculator } from "./demo-calculator.js";
 import { byId, element, tableHeader, tableRow, thumbnail } from "./demo-dom.js";
 import { DAY, DEMO_NOW, dayStart, formatUtc, matchesProduct } from "./demo-model.js";
 import { confirmChange, settingNames, setupSettings } from "./demo-settings.js";
@@ -13,12 +14,7 @@ const views = {
   orders: { section: "orders", title: "订单列表" }
 };
 const sections = { products: "商品管理", timing: "预售和定时上下架", orders: "订单管理" };
-const rangeLabels = {
-  presaleFirst: "预售起始时间",
-  presaleLast: "预售结束时间",
-  off: "自动下架时间",
-  on: "自动上架时间"
-};
+const dateRangeLabels = { presale: "预售日期", schedule: "查询日期" };
 const statusLabels = { on: "已上架", off: "已下架" };
 const productsById = new Map(products.map((product) => [product.id, product]));
 const selectedIds = new Set();
@@ -67,14 +63,13 @@ function selectField(name, label, options, placeholder = "全部") {
   return fieldLabel(label, input);
 }
 
-function dateRange(name) {
-  const title = rangeLabels[name];
+function dateRange(title) {
   const field = element("fieldset", "date-range");
   const inputs = element("div", "date-range-inputs");
   inputs.append(
-    fieldLabel("", dateInput(`${name}From`, `${title}开始日期`)),
+    fieldLabel("", dateInput("dateFrom", `${title}开始日期`)),
     element("span", "muted", "至"),
-    fieldLabel("", dateInput(`${name}To`, `${title}结束日期`))
+    fieldLabel("", dateInput("dateTo", `${title}结束日期`))
   );
   field.append(element("legend", "", title), inputs);
   return field;
@@ -125,17 +120,7 @@ function renderFilters() {
     grid.firstElementChild.classList.add("catalog-search");
   } else {
     const utc = element("p", "muted filter-hint", "所有时间均为 UTC");
-    if (view === "presale") {
-      row(fieldLabel("预售日期", dateInput("presaleDate")), utc);
-    } else {
-      row(
-        fieldLabel("查询日期", dateInput("statusDate")),
-        selectField("dayStatus", "所选日期状态", [["on", "在架"], ["off", "下架"]]),
-        utc
-      );
-      row(dateRange("off"), dateRange("on"));
-    }
-    row(dateRange("presaleFirst"), dateRange("presaleLast"));
+    row(dateRange(dateRangeLabels[view]), utc);
   }
 }
 
@@ -155,6 +140,12 @@ function renderListActions() {
     const control = button(label, kind === kinds[0] ? "primary" : "secondary", kind);
     control.addEventListener("click", () => settings.open(kind, null, selectedIds, control));
     listActions.append(control);
+  }
+  if (kinds.includes("presale")) {
+    const calculatorButton = button("发货时效试算", "secondary", "calculator");
+    calculatorButton.setAttribute("aria-haspopup", "dialog");
+    calculatorButton.addEventListener("click", openCalculator);
+    listActions.insertBefore(calculatorButton, listActions.querySelector('[data-action="schedule"]'));
   }
   if (view === "products") listActions.append(...catalogBulkActions());
 }
@@ -330,18 +321,9 @@ filters.addEventListener("submit", (event) => {
       return;
     }
   }
-  for (const [name, label] of Object.entries(rangeLabels)) {
-    const from = values[`${name}From`];
-    const to = values[`${name}To`];
-    if (from && to && from > to) {
-      byId("filter-error").textContent = `${label}的结束日期须等于或晚于开始日期。`;
-      filters.elements[`${name}To`].focus();
-      return;
-    }
-  }
-  if (values.dayStatus && !values.statusDate) {
-    byId("filter-error").textContent = "请选择要查询状态的日期。";
-    filters.elements.statusDate.focus();
+  if (values.dateFrom && values.dateTo && values.dateFrom > values.dateTo) {
+    byId("filter-error").textContent = "结束日期须等于或晚于开始日期。";
+    filters.elements.dateTo.focus();
     return;
   }
   if (view === "products") {

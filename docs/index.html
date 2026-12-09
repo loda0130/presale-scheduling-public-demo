@@ -98,86 +98,94 @@
         <p class="muted">所有时间均为 UTC</p>
       </div>
       <div class="dialog-content">
-        <div id="settings-layout" class="settings-layout">
-          <div class="settings-fields">
-            <fieldset id="presale-action" class="option-group">
-              <legend>操作</legend>
-              <label><input type="radio" name="operation" value="set" checked> <span id="operation-set-label">设置或修改预售</span></label>
-              <label><input type="radio" name="operation" value="close"> <span id="operation-close-label">关闭预售</span></label>
-            </fieldset>
-            <fieldset id="settings-scope" class="option-group">
-              <legend>设置范围</legend>
-              <label><input type="radio" name="scope" value="selected" checked> 已勾选商品</label>
-              <label><input type="radio" name="scope" value="import"> 表格导入</label>
-              <label><input type="radio" name="scope" value="shop"> 全店商品</label>
-            </fieldset>
+        <div id="settings-layout" class="settings-fields">
+          <fieldset id="presale-action" class="option-group">
+            <legend>操作</legend>
+            <label><input type="radio" name="operation" value="set" checked> <span id="operation-set-label">设置或修改预售</span></label>
+            <label><input type="radio" name="operation" value="close"> <span id="operation-close-label">关闭预售</span></label>
+          </fieldset>
+          <fieldset id="settings-scope" class="option-group">
+            <legend>设置范围</legend>
+            <label><input type="radio" name="scope" value="selected" checked> 已勾选商品</label>
+            <label><input type="radio" name="scope" value="import"> 表格导入</label>
+            <label><input type="radio" name="scope" value="shop"> 全店商品</label>
+          </fieldset>
 
-            <p id="presale-window" class="notice notice-warning"></p>
-            <div id="manual-times" class="manual-times">
-              <label class="field" for="settings-first">
-                <span>
-                  <span id="settings-first-required" class="required-mark" aria-hidden="true" hidden>*</span>
-                  <span id="settings-first-label"></span>
-                </span>
-                <input id="settings-first" name="firstTime" type="datetime-local" step="1">
-              </label>
-              <label class="field" for="settings-last">
-                <span>
-                  <span class="required-mark" aria-hidden="true">*</span>
-                  <span id="settings-last-label"></span>
-                </span>
-                <input id="settings-last" name="lastTime" type="datetime-local" step="1" required>
-              </label>
-            </div>
-
-            <section id="import-fields" class="import-fields" aria-labelledby="import-heading" hidden>
-              <div class="actions import-actions">
-                <button id="download-template" class="button button-secondary" type="button">下载导入模板</button>
-                <button id="simulate-import" class="button button-secondary" type="button">模拟导入</button>
-                <label class="field" for="import-file">
-                  <span>上传表格（.xlsx、.xls，单个文件最多 10 MB）</span>
-                  <input id="import-file" type="file" accept=".xlsx,.xls">
-                </label>
-              </div>
-              <p id="import-status" class="muted" role="status"></p>
-              <div id="import-preview" hidden>
-                <h3 id="import-heading">导入预览（前 5 条）</h3>
-                <div class="table-scroll preview-table" role="region" aria-labelledby="import-heading" tabindex="0">
-                  <table aria-labelledby="import-heading">
-                    <thead id="import-head"></thead>
-                    <tbody id="import-rows"></tbody>
-                  </table>
-                </div>
-              </div>
-              <ul id="import-errors" class="feedback feedback-error" aria-label="导入问题行" tabindex="0" hidden></ul>
-            </section>
-
-            <div id="schedule-notice" class="notice notice-warning">
-              <p>自动下架最多可能延迟 24 小时生效，期间产生的订单仍需正常履约。如担心无法履约，可将自动下架时间提前一天，或在当天手动下架商品。</p>
-              <p>确认后将覆盖范围内商品已有的定时上下架计划。</p>
-            </div>
-            <p id="settings-count" class="settings-count" role="status"></p>
-            <p id="form-error" class="feedback feedback-error" role="alert"></p>
+          <p id="presale-window" class="notice notice-warning"></p>
+          <div id="manual-times" class="manual-times">
+            <label class="field" for="settings-first">
+              <span>
+                <span id="settings-first-required" class="required-mark" aria-hidden="true" hidden>*</span>
+                <span id="settings-first-label"></span>
+              </span>
+              <input id="settings-first" name="firstTime" type="datetime-local" step="1">
+            </label>
+            <label class="field" for="settings-last">
+              <span>
+                <span class="required-mark" aria-hidden="true">*</span>
+                <span id="settings-last-label"></span>
+              </span>
+              <input id="settings-last" name="lastTime" type="datetime-local" step="1" required>
+            </label>
           </div>
 
-          <aside id="calculator" class="calculator" aria-labelledby="calc-heading">
-            <h3 id="calc-heading">发货与上网时间试算（UTC）</h3>
-            <div id="calculator-sliders"></div>
-            <div id="calculator-results" class="calculator-results" aria-live="polite">
-              <p class="feedback feedback-error" id="calculator-error"></p>
-              <dl id="calculator-dates">
-                <div><dt>最晚发货日期</dt><dd id="ship-date"></dd></div>
-                <div><dt>最晚上网日期</dt><dd id="online-date"></dd></div>
-              </dl>
+          <section id="import-fields" class="import-fields" aria-labelledby="import-heading" hidden>
+            <div class="actions import-actions">
+              <button id="download-template" class="button button-secondary" type="button">下载导入模板</button>
+              <button id="simulate-import" class="button button-secondary" type="button">模拟导入</button>
+              <label class="field" for="import-file">
+                <span>上传表格（.xlsx、.xls，单个文件最多 10 MB）</span>
+                <input id="import-file" type="file" accept=".xlsx,.xls">
+              </label>
             </div>
-            <p id="calculator-note" class="muted"></p>
-            <p class="muted">预售期内支付从预售结束日期起算，预售期外支付从支付日期起算。</p>
-          </aside>
+            <p id="import-status" class="muted" role="status"></p>
+            <div id="import-preview" hidden>
+              <h3 id="import-heading">导入预览（前 5 条）</h3>
+              <div class="table-scroll preview-table" role="region" aria-labelledby="import-heading" tabindex="0">
+                <table aria-labelledby="import-heading">
+                  <thead id="import-head"></thead>
+                  <tbody id="import-rows"></tbody>
+                </table>
+              </div>
+            </div>
+            <ul id="import-errors" class="feedback feedback-error" aria-label="导入问题行" tabindex="0" hidden></ul>
+          </section>
+
+          <div id="schedule-notice" class="notice notice-warning">
+            <p>自动下架最多可能延迟 24 小时生效，期间产生的订单仍需正常履约。如担心无法履约，可将自动下架时间提前一天，或在当天手动下架商品。</p>
+            <p>确认后将覆盖范围内商品已有的定时上下架计划。</p>
+          </div>
+          <p id="settings-count" class="settings-count" role="status"></p>
+          <p id="form-error" class="feedback feedback-error" role="alert"></p>
         </div>
       </div>
       <div class="dialog-actions">
         <button id="cancel-edit" class="button button-secondary" type="button">取消</button>
         <button id="review-settings" class="button button-primary" type="submit">核对设置</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="calculator-dialog" class="settings-dialog calculator-dialog" aria-labelledby="calc-heading">
+    <form id="calculator-form" method="dialog">
+      <div class="dialog-heading">
+        <h2 id="calc-heading">发货时效试算</h2>
+        <p class="muted">所有时间均为 UTC</p>
+      </div>
+      <div class="dialog-content calculator">
+        <div id="calculator-sliders"></div>
+        <div id="calculator-results" class="calculator-results" aria-live="polite">
+          <p class="feedback feedback-error" id="calculator-error"></p>
+          <dl id="calculator-dates">
+            <div><dt>最晚发货日期</dt><dd id="ship-date"></dd></div>
+            <div><dt>最晚上网日期</dt><dd id="online-date"></dd></div>
+          </dl>
+        </div>
+        <p id="calculator-note" class="muted"></p>
+        <p class="muted">预售期内支付从预售结束日期起算，预售期外支付从支付日期起算。</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-secondary" type="submit">关闭</button>
       </div>
     </form>
   </dialog>

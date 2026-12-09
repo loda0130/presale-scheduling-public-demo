@@ -1,8 +1,5 @@
 import { byId, element, tableHeader, tableRow, thumbnail } from "./demo-dom.js";
-import {
-  calculateFulfillment, DAY, dayStart, formatUtc, parseUtc, PRESALE_MAX, PRESALE_MIN, validateTimes
-} from "./demo-model.js";
-import { DEMO_FULFILLMENT } from "./fulfillment-config.js";
+import { formatUtc, parseUtc, PRESALE_MAX, PRESALE_MIN, validateTimes } from "./demo-model.js";
 import { downloadTemplate, readImport, simulateImport } from "./spreadsheet-import.js";
 
 const editor = byId("edit-dialog");
@@ -37,68 +34,6 @@ confirmButton.addEventListener("click", () => {
   confirmAction();
 });
 
-const slideSettings = [
-  ["calculator-first", "最早预售日期", "2027-02-01"],
-  ["calculator-last", "最晚预售日期", "2027-02-12"],
-  ["calculator-paid", "订单支付日期", "2027-02-05"]
-];
-const firstSliderDay = PRESALE_MIN / DAY;
-const lastSliderDay = Math.floor(PRESALE_MAX / DAY);
-const slides = slideSettings.map(([id, label, date]) => {
-  const heading = element("span", "slider-heading");
-  const description = element("label", "", label);
-  description.htmlFor = id;
-  const output = document.createElement("output");
-  output.htmlFor = id;
-  heading.append(description, output);
-  const input = document.createElement("input");
-  input.id = id;
-  input.type = "range";
-  input.min = firstSliderDay;
-  input.max = lastSliderDay;
-  input.value = dayStart(date) / DAY;
-  input.defaultValue = input.value;
-  input.addEventListener("input", updateCalculator);
-  return { heading, input, output };
-});
-
-const [earliest, latest, payment] = slides;
-const presaleRange = element("div", "slider-field");
-presaleRange.setAttribute("role", "group");
-presaleRange.setAttribute("aria-label", "预售日期范围");
-const rangeHeadings = element("div", "slider-range-headings");
-rangeHeadings.append(earliest.heading, latest.heading);
-const rangeTrack = element("div", "slider-range-track");
-rangeTrack.append(earliest.input, latest.input);
-presaleRange.append(rangeHeadings, rangeTrack);
-const paymentField = element("div", "slider-field");
-paymentField.append(payment.heading, payment.input);
-byId("calculator-sliders").append(presaleRange, paymentField);
-
-function updateCalculator() {
-  const dates = slides.map(({ input, output }) => {
-    const day = Number(input.value) * DAY;
-    output.value = formatUtc(day).slice(0, 10);
-    input.setAttribute("aria-valuetext", output.value);
-    return day;
-  });
-  const first = earliest.input.valueAsNumber;
-  const last = latest.input.valueAsNumber;
-  const position = (day) => `${(day - firstSliderDay) / (lastSliderDay - firstSliderDay) * 100}%`;
-  rangeTrack.style.setProperty("--range-start", position(first));
-  rangeTrack.style.setProperty("--range-end", position(Math.max(first, last)));
-
-  const result = calculateFulfillment(...dates, DEMO_FULFILLMENT);
-  byId("calculator-error").textContent = result.error ?? result.warning;
-  byId("calculator-dates").hidden = Boolean(result.error);
-  if (!result.error) {
-    byId("ship-date").textContent = formatUtc(result.ship).slice(0, 10) + " UTC";
-    byId("online-date").textContent = formatUtc(result.online).slice(0, 10) + " UTC";
-  }
-}
-
-byId("calculator-note").textContent =
-  `演示参数：${DEMO_FULFILLMENT.shipDays} 天发货、${DEMO_FULFILLMENT.onlineDays} 天上网。`;
 byId("presale-window").textContent =
   `允许预售时段：${formatUtc(PRESALE_MIN)} 至 ${formatUtc(PRESALE_MAX)} UTC`;
 
@@ -301,9 +236,6 @@ export function setupSettings(productsById, afterSave) {
       byId("operation-set-label").textContent = `设置或修改${settingNames[kind]}`;
       byId("operation-close-label").textContent = `关闭${settingNames[kind]}`;
       byId("settings-scope").hidden = Boolean(single);
-      byId("calculator").hidden = !isPresale();
-      byId("settings-layout").classList.toggle("with-calculator", isPresale());
-      editor.classList.toggle("wide-settings", isPresale());
       byId("settings-first-label").textContent =
         `${firstLabel()}（UTC）${isPresale() ? "" : " (选填)"}`;
       byId("settings-last-label").textContent = `${lastLabel()}（UTC）`;
@@ -312,7 +244,6 @@ export function setupSettings(productsById, afterSave) {
       firstTime.value = inputValue(single?.[kind]?.first);
       lastTime.value = inputValue(single?.[kind]?.last);
       updateScope();
-      updateCalculator();
       editor.showModal();
     },
     close(nextKind, product, trigger) {
