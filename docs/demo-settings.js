@@ -70,7 +70,7 @@ export function setupSettings(productsById, afterSave) {
     byId("schedule-notice").hidden = isPresale() || closing;
     const reviewButton = byId("review-settings");
     reviewButton.disabled = isImport && (!importResult || importResult.issues.length > 0 || importing);
-    reviewButton.textContent = closing ? "核对关闭" : "核对设置";
+    reviewButton.textContent = closing ? "核对关闭" : (isPresale() ? "确认" : "核对设置");
     const products = isImport
       ? (importResult?.entries ?? []).filter(({ problems }) => !problems.length).map(({ id }) => productsById.get(id))
       : scopedProducts();

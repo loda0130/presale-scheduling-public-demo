@@ -273,6 +273,11 @@
     var(--color-primary) var(--range-start) max(var(--range-start), var(--range-end)),
     var(--color-line) max(var(--range-start), var(--range-end)) 100%);
 }
+.slider-exempt {
+  position: absolute;
+  inset: 0 calc(100% - var(--exempt-end)) 0 var(--exempt-start);
+  background: #98a5b7;
+}
 .slider-axis::before, .slider-axis::after {
   content: "";
   position: absolute;

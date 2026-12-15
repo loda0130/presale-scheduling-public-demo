@@ -36,6 +36,15 @@ const timeline = byId("calculator-sliders");
 const rangeTrack = element("div", "slider-range-track");
 const axis = element("div", "slider-axis");
 axis.setAttribute("aria-hidden", "true");
+const position = (day) => `${(day - firstSliderDay) / (lastSliderDay - firstSliderDay) * 100}%`;
+// Each date occupies half a step on either side of its marker.
+const { exemptFrom, resumeAt } = DEMO_FULFILLMENT;
+const band = element("span", "slider-exempt");
+band.style.setProperty("--exempt-start", position(exemptFrom / DAY - 0.5));
+band.style.setProperty("--exempt-end", position(resumeAt / DAY - 0.5));
+band.title = `免考核期：${formatUtc(exemptFrom).slice(5, 10)} 至 ${formatUtc(resumeAt - DAY).slice(5, 10)}，期间支付从 ${formatUtc(resumeAt).slice(5, 16)} UTC 起算`;
+payment.input.setAttribute("aria-description", band.title);
+axis.append(band);
 const labels = element("div", "slider-point-labels");
 labels.append(...slides.map(({ heading }) => heading));
 rangeTrack.append(axis, earliest.input, latest.input, payment.input, labels);
@@ -64,7 +73,6 @@ function updateCalculator() {
   });
   const first = earliest.input.valueAsNumber;
   const last = latest.input.valueAsNumber;
-  const position = (day) => `${(day - firstSliderDay) / (lastSliderDay - firstSliderDay) * 100}%`;
   rangeTrack.style.setProperty("--range-start", position(first));
   rangeTrack.style.setProperty("--range-end", position(last));
   rangeTrack.style.setProperty("--payment-date", position(payment.input.valueAsNumber));

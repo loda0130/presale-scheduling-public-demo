@@ -81,7 +81,8 @@ export function matchesProduct(product, view, filters) {
 export function calculateFulfillment(first, last, paid, offsets) {
   if (first >= last) return { error: "最晚预售日期须晚于最早预售日期。" };
   const outsidePresale = paid < first || paid > last;
-  const baseDate = outsidePresale ? paid : last;
+  const exempt = paid >= offsets.exemptFrom && paid < offsets.resumeAt;
+  const baseDate = exempt ? offsets.resumeAt : (outsidePresale ? paid : last);
   return {
     warning: outsidePresale ? "支付日期不在预售期内。" : "",
     ship: baseDate + offsets.shipDays * DAY,
