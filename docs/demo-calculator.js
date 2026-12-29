@@ -1,6 +1,6 @@
 import { byId, element } from "./demo-dom.js";
-import { calculateFulfillment, DAY, dayStart, formatUtc, PRESALE_MAX, PRESALE_MIN } from "./demo-model.js";
-import { DEMO_FULFILLMENT } from "./fulfillment-config.js";
+import { calculateFulfillment, DAY, dayStart, formatUtc, PRESALE_MAX, PRESALE_MIN } from "./demo-model.js?v=20261229-2";
+import { DEMO_FULFILLMENT } from "./fulfillment-config.js?v=20261229-2";
 
 const dialog = byId("calculator-dialog");
 const form = byId("calculator-form");
@@ -53,7 +53,8 @@ const labels = element("div", "slider-point-labels");
 labels.append(...slides.map(({ heading }) => heading));
 rangeTrack.append(axis, earliest.input, latest.input, payment.input, labels);
 const axisDates = element("div", "slider-axis-dates");
-const warning = element("span", "feedback feedback-error");
+// Older cached HTML may lack the static warning used by legacy scripts.
+const warning = byId("calculator-error") ?? element("span", "feedback feedback-error");
 warning.id = "calculator-error";
 warning.setAttribute("role", "status");
 axisDates.append(element("span", "", formatUtc(PRESALE_MIN).slice(5, 10)),

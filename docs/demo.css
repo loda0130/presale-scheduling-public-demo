@@ -167,6 +167,7 @@
 }
 #edit-dialog { width: min(860px, calc(100% - 28px)); max-height: 92vh; }
 #edit-form { max-height: 92vh; }
+#settings-calculator { margin-inline-end: auto; }
 .settings-dialog .dialog-heading, .settings-dialog .dialog-actions { flex: none; }
 .settings-dialog .dialog-heading .muted { margin-top: 3px; }
 .settings-dialog .dialog-content { min-height: 0; overflow: auto; padding: 18px 20px; }

@@ -232,6 +232,8 @@ export function setupSettings(productsById, afterSave) {
       clearImport();
       error.textContent = "";
       byId("edit-heading").textContent = `${settingNames[kind]}设置`;
+      const calculatorButton = byId("settings-calculator");
+      if (calculatorButton) calculatorButton.hidden = !isPresale();
       byId("presale-action").hidden = Boolean(single);
       byId("operation-set-label").textContent = `设置或修改${settingNames[kind]}`;
       byId("operation-close-label").textContent = `关闭${settingNames[kind]}`;

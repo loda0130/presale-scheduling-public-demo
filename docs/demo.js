@@ -1,9 +1,9 @@
 import { orders, products } from "./demo-data.js";
 import { catalogBulkActions, catalogCells, catalogHeaders } from "./catalog-view.js";
-import { openCalculator } from "./demo-calculator.js";
+import { openCalculator } from "./demo-calculator.js?v=20261229-2";
 import { byId, element, tableHeader, tableRow, thumbnail } from "./demo-dom.js";
 import { DAY, DEMO_NOW, dayStart, formatUtc, matchesProduct } from "./demo-model.js";
-import { confirmChange, settingNames, setupSettings } from "./demo-settings.js";
+import { confirmChange, settingNames, setupSettings } from "./demo-settings.js?v=20261229-2";
 
 const pageSize = 6;
 const views = {
@@ -25,6 +25,7 @@ const previous = byId("previous-page");
 const next = byId("next-page");
 const feedback = byId("feedback");
 const settings = setupSettings(productsById, refreshAfterChange);
+byId("settings-calculator")?.addEventListener("click", openCalculator);
 const price = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
 const selectPage = document.createElement("input");
 selectPage.type = "checkbox";

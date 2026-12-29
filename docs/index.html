@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>商品预售与定时上下架 Demo</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./demo.css?v=20261229-2">
   <script src="./vendor/xlsx.full.min.js" defer></script>
-  <script type="module" src="./demo.js"></script>
+  <script type="module" src="./demo.js?v=20261229-2"></script>
 </head>
 <body class="scheduling-demo">
   <header class="masthead">
@@ -160,6 +160,7 @@
         </div>
       </div>
       <div class="dialog-actions">
+        <button id="settings-calculator" class="button button-secondary" type="button" aria-haspopup="dialog" aria-controls="calculator-dialog" hidden>发货时效试算</button>
         <button id="cancel-edit" class="button button-secondary" type="button">取消</button>
         <button id="review-settings" class="button button-primary" type="submit">确认</button>
       </div>
@@ -186,6 +187,7 @@
           <span class="exemption-notice">(此为暂定免考核期，后续可能变更请注意公告)</span>
         </p>
         <div id="calculator-results" class="calculator-results" aria-live="polite">
+          <span id="calculator-error" class="feedback feedback-error" role="status"></span>
           <dl id="calculator-dates">
             <div><dt>最晚发货日期</dt><dd id="ship-date"></dd></div>
             <div><dt>最晚上网日期</dt><dd id="online-date"></dd></div>
