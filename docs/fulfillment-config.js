@@ -2,6 +2,6 @@
 export const DEMO_FULFILLMENT = Object.freeze({
   shipDays: 4,
   onlineDays: 6,
-  exemptFrom: Date.UTC(2027, 1, 3),
-  resumeAt: Date.UTC(2027, 1, 9)
+  exemptFrom: Date.UTC(2027, 1, 3, 12),
+  resumeAt: Date.UTC(2027, 1, 8, 12)
 });

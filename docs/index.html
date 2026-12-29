@@ -166,23 +166,37 @@
     </form>
   </dialog>
 
-  <dialog id="calculator-dialog" class="settings-dialog calculator-dialog" aria-labelledby="calc-heading">
+  <dialog id="calculator-dialog" class="settings-dialog calculator-dialog" aria-labelledby="calc-heading" aria-describedby="calculator-guide">
     <form id="calculator-form" method="dialog">
       <div class="dialog-heading">
         <h2 id="calc-heading">发货时效试算</h2>
-        <p class="muted">所有时间均为 UTC</p>
+        <p class="muted">(所有时间均为 UTC)</p>
       </div>
       <div class="dialog-content calculator">
-        <div id="calculator-sliders"></div>
+        <div class="calculator-guide" id="calculator-guide">
+          <strong>操作说明</strong>
+          <p>先拖动两个蓝色滑块，设置最早和最晚预售日期。</p>
+          <p>再拖动橙色滑块选择订单支付日期，<span>即可查看最晚发货日期和最晚上网日期。</span></p>
+        </div>
+        <div id="calculator-sliders">
+          <p class="muted slider-hint">拖动日期标记进行试算，每次移动 1 天</p>
+        </div>
+        <p class="calculator-exemption muted">
+          <span id="calculator-exemption"></span>
+          <span class="exemption-notice">(此为暂定免考核期，后续可能变更请注意公告)</span>
+        </p>
         <div id="calculator-results" class="calculator-results" aria-live="polite">
-          <p class="feedback feedback-error" id="calculator-error"></p>
           <dl id="calculator-dates">
             <div><dt>最晚发货日期</dt><dd id="ship-date"></dd></div>
             <div><dt>最晚上网日期</dt><dd id="online-date"></dd></div>
           </dl>
         </div>
-        <p id="calculator-note" class="muted"></p>
-        <p class="muted">预售期内支付从预售结束日期起算，预售期外支付从支付日期起算。</p>
+        <div class="calculator-rules muted">
+          <p id="calculator-note"></p>
+          <p>预售期内支付，从预售结束时间与免考核期结束时间中较晚的时间起算。</p>
+          <p>预售期外支付，免考核期内从免考核期结束时间起算，否则从支付日期起算。</p>
+          <p>按 UTC 自然日累加，免考核期覆盖的日期不计入发货和上网天数。</p>
+        </div>
       </div>
       <div class="dialog-actions">
         <button class="button button-secondary" type="submit">关闭</button>

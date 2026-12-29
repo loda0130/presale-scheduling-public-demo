@@ -78,14 +78,27 @@ export function matchesProduct(product, view, filters) {
   return overlapsDateRange(period, filters.dateFrom, filters.dateTo);
 }
 
+function addFulfillmentDays(start, days, { exemptFrom, resumeAt }) {
+  let date = Math.floor(start / DAY) * DAY;
+  while (days > 0) {
+    date += DAY;
+    // Even a partial overlap with the exemption excludes the entire UTC date.
+    if (date < resumeAt && date + DAY > exemptFrom) continue;
+    days--;
+  }
+  return date;
+}
+
 export function calculateFulfillment(first, last, paid, offsets) {
   if (first >= last) return { error: "最晚预售日期须晚于最早预售日期。" };
   const outsidePresale = paid < first || paid > last;
   const exempt = paid >= offsets.exemptFrom && paid < offsets.resumeAt;
-  const baseDate = exempt ? offsets.resumeAt : (outsidePresale ? paid : last);
+  const baseDate = outsidePresale
+    ? (exempt ? offsets.resumeAt : paid)
+    : Math.max(last, offsets.resumeAt);
   return {
     warning: outsidePresale ? "支付日期不在预售期内。" : "",
-    ship: baseDate + offsets.shipDays * DAY,
-    online: baseDate + offsets.onlineDays * DAY
+    ship: addFulfillmentDays(baseDate, offsets.shipDays, offsets),
+    online: addFulfillmentDays(baseDate, offsets.onlineDays, offsets)
   };
 }

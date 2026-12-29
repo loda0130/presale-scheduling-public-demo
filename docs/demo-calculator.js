@@ -28,6 +28,7 @@ const slides = slideSettings.map(([id, label, date]) => {
   input.value = dayStart(date) / DAY;
   input.defaultValue = input.value;
   input.addEventListener("input", handleSliderInput);
+  enableLabelDrag(heading, input);
   return { heading, input, output };
 });
 
@@ -36,23 +37,51 @@ const timeline = byId("calculator-sliders");
 const rangeTrack = element("div", "slider-range-track");
 const axis = element("div", "slider-axis");
 axis.setAttribute("aria-hidden", "true");
-const position = (day) => `${(day - firstSliderDay) / (lastSliderDay - firstSliderDay) * 100}%`;
-// Each date occupies half a step on either side of its marker.
+const daySpan = lastSliderDay - firstSliderDay;
+const fraction = (day) => (day - firstSliderDay) / daySpan;
+const position = (day) => `${fraction(day) * 100}%`;
+// The axis marks UTC midnights, so noon falls halfway between dates.
 const { exemptFrom, resumeAt } = DEMO_FULFILLMENT;
 const band = element("span", "slider-exempt");
-band.style.setProperty("--exempt-start", position(exemptFrom / DAY - 0.5));
-band.style.setProperty("--exempt-end", position(resumeAt / DAY - 0.5));
-band.title = `免考核期：${formatUtc(exemptFrom).slice(5, 10)} 至 ${formatUtc(resumeAt - DAY).slice(5, 10)}，期间支付从 ${formatUtc(resumeAt).slice(5, 16)} UTC 起算`;
+band.style.setProperty("--exempt-start", position(exemptFrom / DAY));
+band.style.setProperty("--exempt-end", position(resumeAt / DAY));
+band.title = `免考核期：${formatUtc(exemptFrom).slice(0, 16)} 至 ${formatUtc(resumeAt).slice(0, 16)} UTC`;
 payment.input.setAttribute("aria-description", band.title);
+byId("calculator-exemption").textContent = band.title;
 axis.append(band);
 const labels = element("div", "slider-point-labels");
 labels.append(...slides.map(({ heading }) => heading));
 rangeTrack.append(axis, earliest.input, latest.input, payment.input, labels);
 const axisDates = element("div", "slider-axis-dates");
-axisDates.setAttribute("aria-hidden", "true");
+const warning = element("span", "feedback feedback-error");
+warning.id = "calculator-error";
+warning.setAttribute("role", "status");
 axisDates.append(element("span", "", formatUtc(PRESALE_MIN).slice(5, 10)),
+  warning,
   element("span", "", formatUtc(PRESALE_MAX).slice(5, 10)));
 timeline.append(rangeTrack, axisDates);
+
+// Drag by the pointer's displacement so a label clamped at either edge never jumps.
+function enableLabelDrag(heading, input) {
+  heading.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    input.focus({ preventScroll: true });
+    heading.setPointerCapture(event.pointerId);
+    const startDay = input.valueAsNumber;
+    const dayWidth = axis.getBoundingClientRect().width / daySpan;
+    function move(pointer) {
+      if (pointer.pointerId !== event.pointerId) return;
+      const previous = input.valueAsNumber;
+      input.valueAsNumber = startDay + Math.round((pointer.clientX - event.clientX) / dayWidth);
+      if (previous !== input.valueAsNumber) input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    heading.addEventListener("pointermove", move);
+    heading.addEventListener("lostpointercapture", () => {
+      heading.removeEventListener("pointermove", move);
+    }, { once: true });
+  });
+}
 
 function handleSliderInput({ currentTarget }) {
   const first = earliest.input.valueAsNumber;
@@ -75,10 +104,12 @@ function updateCalculator() {
   const last = latest.input.valueAsNumber;
   rangeTrack.style.setProperty("--range-start", position(first));
   rangeTrack.style.setProperty("--range-end", position(last));
+  rangeTrack.style.setProperty("--midpoint", fraction((first + last) / 2));
+  rangeTrack.classList.toggle("adjacent-dates", last - first === 1);
   rangeTrack.style.setProperty("--payment-date", position(payment.input.valueAsNumber));
 
   const result = calculateFulfillment(...dates, DEMO_FULFILLMENT);
-  byId("calculator-error").textContent = result.error ?? result.warning;
+  warning.textContent = result.error ?? result.warning;
   byId("calculator-dates").hidden = Boolean(result.error);
   if (!result.error) {
     byId("ship-date").textContent = formatUtc(result.ship).slice(0, 10) + " UTC";
